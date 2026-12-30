@@ -60,6 +60,24 @@ interface Console {
    */
   trace(...data: unknown[]): void
   /**
+   * @param data - Values logged as the group label; later output is indented until `groupEnd()`.
+   */
+  group(...data: unknown[]): void
+  /**
+   * @param data - Values logged as the group label; later output is indented until `groupEnd()`.
+   */
+  groupCollapsed(...data: unknown[]): void
+  /** Leave the innermost group. */
+  groupEnd(): void
+  /**
+   * @param item - The value logged with object formatting.
+   */
+  dir(item: unknown): void
+  /**
+   * @param data - Values to log.
+   */
+  dirxml(...data: unknown[]): void
+  /**
    * @param tabularData - The data to render as a table.
    * @param properties - Object keys to include as columns; ignored for `Map` and `Set`.
    */

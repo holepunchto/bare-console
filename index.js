@@ -8,24 +8,31 @@ module.exports = exports = class Console {
     const timers = new Map()
     const counters = new Map()
 
+    let indent = ''
+
+    function print(level, data) {
+      if (indent === '') log[level](...data)
+      else log[level](indent + log.format(...data).replaceAll('\n', '\n' + indent))
+    }
+
     // https://console.spec.whatwg.org/#debug
     this.debug = function debug(...data) {
-      log.debug(...data)
+      print('debug', data)
     }
 
     // https://console.spec.whatwg.org/#info
     this.info = function info(...data) {
-      log.info(...data)
+      print('info', data)
     }
 
     // https://console.spec.whatwg.org/#warn
     this.warn = function warn(...data) {
-      log.warn(...data)
+      print('warn', data)
     }
 
     // https://console.spec.whatwg.org/#error
     this.error = function error(...data) {
-      log.error(...data)
+      print('error', data)
     }
 
     // https://console.spec.whatwg.org/#log
@@ -108,6 +115,29 @@ module.exports = exports = class Console {
 
       this.error(...data)
     }
+
+    // https://console.spec.whatwg.org/#group
+    this.group = function group(...data) {
+      if (data.length > 0) this.log(...data)
+
+      indent += '  '
+    }
+
+    // https://console.spec.whatwg.org/#groupcollapsed
+    this.groupCollapsed = this.group
+
+    // https://console.spec.whatwg.org/#groupend
+    this.groupEnd = function groupEnd() {
+      indent = indent.slice(2)
+    }
+
+    // https://console.spec.whatwg.org/#dir
+    this.dir = function dir(item) {
+      this.log(log.format('%o', item))
+    }
+
+    // https://console.spec.whatwg.org/#dirxml
+    this.dirxml = this.log
 
     // https://console.spec.whatwg.org/#table
     this.table = function table(tabularData, properties) {
