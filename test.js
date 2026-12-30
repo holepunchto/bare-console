@@ -583,11 +583,19 @@ test('group', (t) => {
   const lines = []
 
   class CaptureLog extends Log {
+    debug(...data) {
+      lines.push(this.format(...data))
+    }
+
     info(...data) {
       lines.push(this.format(...data))
     }
 
     warn(...data) {
+      lines.push(this.format(...data))
+    }
+
+    error(...data) {
       lines.push(this.format(...data))
     }
   }
@@ -596,6 +604,8 @@ test('group', (t) => {
 
   console.group('outer')
   console.log('a\nb')
+  console.debug('debug')
+  console.error('error')
   console.groupCollapsed()
   console.warn('c', 1)
   console.groupEnd()
@@ -603,7 +613,7 @@ test('group', (t) => {
   console.groupEnd()
   console.log('d')
 
-  t.alike(lines, ['outer', '  a\n  b', '    c 1', 'd'])
+  t.alike(lines, ['outer', '  a\n  b', '  debug', '  error', '    c 1', 'd'])
 })
 
 test('dir', (t) => {
