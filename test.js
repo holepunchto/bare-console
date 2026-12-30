@@ -1,4 +1,5 @@
 const test = require('brittle')
+const Log = require('bare-logger')
 const Console = require('.')
 
 test('log', (t) => {
@@ -576,6 +577,61 @@ test('table with non-array properties throws', async (t) => {
   const console = new Console({ info() {} })
 
   await t.exception.all(() => console.table([{ a: 1 }], 'a'), /must be an array/)
+})
+
+test('group', (t) => {
+  const lines = []
+
+  class CaptureLog extends Log {
+    info(...data) {
+      lines.push(this.format(...data))
+    }
+
+    warn(...data) {
+      lines.push(this.format(...data))
+    }
+  }
+
+  const console = new Console(new CaptureLog({ colors: false }))
+
+  console.group('outer')
+  console.log('a\nb')
+  console.groupCollapsed()
+  console.warn('c', 1)
+  console.groupEnd()
+  console.groupEnd()
+  console.groupEnd()
+  console.log('d')
+
+  t.alike(lines, ['outer', '  a\n  b', '    c 1', 'd'])
+})
+
+test('dir', (t) => {
+  t.plan(1)
+
+  class CaptureLog extends Log {
+    info(...data) {
+      t.is(this.format(...data), "{ a: 'b' }")
+    }
+  }
+
+  const console = new Console(new CaptureLog({ colors: false }))
+
+  console.dir({ a: 'b' })
+})
+
+test('dirxml', (t) => {
+  t.plan(1)
+
+  const log = {
+    info(...data) {
+      t.alike(data, ['hello', 1])
+    }
+  }
+
+  const console = new Console(log)
+
+  console.dirxml('hello', 1)
 })
 
 test('bound console methods', (t) => {
